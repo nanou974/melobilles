@@ -12,7 +12,8 @@ class AndroidLauncher : AndroidApplication() {
             useImmersiveMode = true
             useAccelerometer = false
             useCompass = false
+            maxSimultaneousSounds = 24
         }
-        initialize(MeloBillesGame(), config)
+        initialize(MeloBillesGame(haptics = AndroidHaptics(this)), config)
     }
 }

@@ -1,6 +1,6 @@
 # Cahier des charges — MéloBilles (jeu de billes relaxant pour Android)
 
-> Version 0.3 — document de travail. Aucun choix technique à ce stade.
+> Version 0.4 — document de travail. Aucun choix technique à ce stade.
 > Les éléments marqués **[décision]** ont été tranchés par défaut (les six points ouverts de la v0.2). Ils pourront être révisés après les premiers essais en jeu.
 
 ## 1. Vision
@@ -32,7 +32,7 @@ Un jeu Android **relaxant, sans pression et sans fin**. Le joueur lâche des bil
 ## 3. Billes
 
 - Départ : billes **blanches, toutes identiques**.
-- Physique **réaliste** (gravité, rebonds, collisions bille/bille et bille/plot).
+- Physique **réaliste** (gravité, rebonds, collisions bille/bille et bille/plot), avec un **air légèrement épais** **[décision]** : les billes descendent lentement (environ 4 à 8 s pour traverser le tableau) et chaque rebond s'amortit vite. C'est ce qui rend la chute apaisante, et qui donne une répartition en cloche autour du point de chute plutôt qu'un éparpillement sur les côtés.
 - **Billes spéciales** : achetables et améliorables (catalogue au §7).
 - **Disparition** : une bille totalement immobile pendant 10 s est retirée. Si une autre bille lui tombe dessus et la fait rebondir, le compteur repart.
 - Pas de limite fixe du nombre de billes simultanées, sinon celle des performances de l'appareil.
@@ -68,7 +68,7 @@ Un jeu Android **relaxant, sans pression et sans fin**. Le joueur lâche des bil
 | Expérience par bille | proportionnelle au gain de la case |
 | Premier niveau | atteint après une dizaine de billes |
 
-  Comme les billes tombent surtout au centre (type planche de Galton), le gain moyen d'une bille blanche au niveau 1 est d'environ 4,8 Billets pour un prix de 3 : la marge reste positive tant que les gains montent plus vite que le prix.
+  **Mesure par simulation (étape 1)** : pour une bille lâchée près du centre, le gain moyen au niveau 1 est d'environ 4 Billets, pour un prix de 3 : la marge reste positive tant que les gains montent plus vite que le prix. **Où l'on lâche compte** : près d'un bord, la bille finit surtout dans les cases de bord (gain faible).
 
 ### 5.3 Filet de sécurité : ne jamais être bloqué
 Le joueur ne doit jamais se retrouver sans pouvoir acheter de bille.
@@ -94,7 +94,7 @@ Les thèmes, les sons et les valeurs de cases ne s'achètent pas : ils évoluent
 
 | # | Thème | Ambiance visuelle | Forme de la grille | Son |
 |---|---|---|---|---|
-| 1 | **Papier** (le puriste) | blanc cassé, traits fins, presque monochrome | quinconce classique (triangle) | piano doux, gamme pentatonique |
+| 1 | **Papier** (le puriste) | blanc cassé, traits fins, presque monochrome | quinconce régulier sur toute la largeur | piano doux, gamme pentatonique |
 | 2 | **Bois** | tons chauds, texture discrète | grille carrée décalée | marimba, xylophone |
 | 3 | **Aube** | dégradés pastel rose et pêche | losange | harpe, arpèges lents |
 | 4 | **Océan** | bleus profonds, calme | vagues (rangées ondulées) | handpan, gouttes d'eau |
@@ -106,6 +106,8 @@ Les thèmes, les sons et les valeurs de cases ne s'achètent pas : ils évoluent
 | 10 | **Cosmos** | violet profond, minimaliste | anneaux concentriques | ambient, synthé calme |
 
 Le thème 1 (**Papier**) est le thème de départ, volontairement le plus épuré.
+
+**Contrainte découverte à l'étape 1** : une grille qui ne remplit pas la largeur du tableau (un triangle par exemple) **éjecte les billes vers les côtés**, car elles glissent le long du bord oblique puis tombent tout droit dans les cases des bords. Chaque forme de grille des thèmes doit donc être **validée par simulation** (répartition des billes, absence de billes coincées) avant d'être retenue. Les formes qui laissent des plots sur toute la largeur (losange plein, vagues, damier, hexagones) conviennent mieux que celles qui s'étrécissent.
 
 ### 6.3 Son
 - Chaque contact bille/plot joue une note. Chaque thème a sa **gamme** et son **instrument**, choisis pour que le résultat reste mélodieux quoi qu'il arrive.
@@ -151,7 +153,7 @@ Les billes spéciales sont débloquées une par une, environ tous les 3 niveaux,
 - Délai de départ : 10 s. Améliorations successives : 8 s, 6 s, 4 s, 3 s, 2 s, 1,5 s, 1 s, avec un prix croissant.
 - **[décision]** Il puise dans le **stock** du joueur, comme un lâcher manuel. Le joueur choisit le type de bille qu'il utilise.
 - **[décision]** Option **"Réapprovisionnement automatique"** (activée par défaut, désactivable) : quand le stock du type choisi est vide, l'automate achète lui-même une bille de ce type si le solde le permet. Sans cela, l'automate s'arrêterait dès que le stock serait vide, ce qui irait contre l'esprit détente.
-- L'automate lâche ses billes à une **position aléatoire** en haut du tableau.
+- L'automate lâche ses billes **près du centre**, avec un écart aléatoire d'environ ±1,5 unité **[décision, étape 1]** : une position totalement aléatoire enverrait trop de billes dans les cases de bord.
 
 ## 9. Prestige **[décision]**
 

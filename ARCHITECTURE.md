@@ -1,6 +1,6 @@
 # Architecture technique — MéloBilles
 
-> Version 0.2. Complète le [cahier des charges](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
+> Version 0.3. Complète le [cahier des charges](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
 
 ## 1. Choix retenus
 
@@ -92,14 +92,37 @@ Le son est le cœur de l'expérience. Choix proposé :
 | Étape | Contenu | Ce que tu peux essayer |
 |---|---|---|
 | **0. Squelette** (fait) | Projet Gradle, modules, CI, APK qui affiche un écran vide | Installer l'APK, voir l'icône et l'écran |
-| **1. Prototype physique** | Tableau, plots, 7 cases, lâcher au doigt, son de base, test de charge | Lâcher des billes, juger le rebond et la fluidité |
+| **1. Prototype physique** (fait) | Tableau, plots, 7 cases, lâcher au doigt, son de base, test de charge | Lâcher des billes, juger le rebond et la fluidité |
 | **2. Cœur du jeu** | Économie, stock, boutique, niveaux, filet de sécurité, sauvegarde locale | Jouer la boucle complète |
 | **3. Son et thèmes** | Moteur sonore, vibrations, thèmes 1 à 3, mode sombre et clair | Écouter les mélodies |
 | **4. Interface complète** | Paramètres, statistiques, tutoriel, FR/EN, QR code | Tout le menu |
 | **5. Contenu** | Billes spéciales, automate, prestige, thèmes 4 à 10 | Le jeu complet |
 | **6. Finitions** | Icône adaptative, réglages de performance, correction de bugs | Version finale |
 
-## 9. Points à confirmer au démarrage
+## 9. Enseignements de l'étape 1 (prototype physique)
+
+Réglages validés par simulation (tests dans `game/src/test`) :
+
+| Réglage | Valeur | Pourquoi |
+|---|---|---|
+| Gravité | 24 unités/s² | chute dynamique malgré l'amortissement |
+| Amortissement de l'air | 4 | vitesse latérale éteinte à chaque rangée : chute lente et répartition en cloche |
+| Rebond bille / plot | 0,2 / 0,3 | rebonds visibles mais courts |
+| Frottement | bille 0,2, plot 0,1 | sans effet notable sur la répartition |
+| Grille | 11 rangées en quinconce sur toute la largeur | un triangle éjecte les billes sur les côtés |
+| Marge paroi → plot | 0,6 | à moins de 0,42, une bille se coince entre paroi et plot |
+| Décalage de lâcher | ± 0,05 | évite l'équilibre parfait sur un plot et casse la régularité du réseau |
+
+Résultats mesurés (sur le serveur de développement, physique seule, sans rendu) :
+- Lâcher près du centre : plus de 60 % des billes dans les 3 cases du milieu, moins de 15 % dans les 2 cases des bords.
+- Gain moyen d'une bille blanche lâchée près du centre : environ 4 Billets (prix de départ : 3).
+- Durée de chute d'une bille : entre 2 et 9 s.
+- Coût de la simulation par image : 0,13 ms avec 100 billes, 0,5 ms avec 300, 2,6 ms avec 600, 17,6 ms avec 1000 (budget : 16,7 ms). Un téléphone est plus lent : **plafond de billes adaptatif autour de 300 à 400** à prévoir.
+- Aucune bille coincée sur des centaines de lâchers, y compris aux extrêmes gauche et droit.
+
+À mesurer sur téléphone : fluidité avec une rafale de billes, latence des notes, ressenti des vibrations.
+
+## 10. Points à confirmer
 
 1. Identifiant d'application (`fr.nanou974.melobilles` ?).
 2. Version minimale d'Android (8.0 proposé).

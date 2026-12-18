@@ -18,4 +18,13 @@ kotlin {
 dependencies {
     api(project(":core"))
     api("com.badlogicgames.gdx:gdx:$gdxVersion")
+    api("com.badlogicgames.gdx:gdx-box2d:$gdxVersion")
+
+    testImplementation(kotlin("test"))
+    testRuntimeOnly("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")
+    testRuntimeOnly("com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

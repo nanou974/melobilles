@@ -11,7 +11,9 @@ Un jeu Android **relaxant et sans fin** : on lâche des billes qui rebondissent 
 
 ![Logo MéloBilles](logo/logo-sombre.svg)
 
-Étape 0 terminée : le squelette du projet et un APK de test (fond bleu nuit, bille blanche qui tombe).
+Étape 1 terminée : prototype jouable de la physique. On lâche des billes au doigt (au plus une toutes les 0,5 s), elles rebondissent sur les plots en jouant des notes de la gamme pentatonique, retombent dans l'une des 7 cases (note plus aiguë pour un gain plus élevé), et le téléphone vibre. Pas encore de Billets, de boutique ni de niveaux.
+
+**Commandes du prototype** : un doigt = lâcher une bille ; un second doigt (ou la touche `S` sur ordinateur) = rafale de 40 billes pour le test de charge ; l'écran affiche les images par seconde et le nombre de billes.
 
 - [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md) : ce que le jeu doit faire.
 - [ARCHITECTURE.md](ARCHITECTURE.md) : choix techniques et feuille de route.
@@ -21,8 +23,9 @@ Un jeu Android **relaxant et sans fin** : on lâche des billes qui rebondissent 
 Prérequis : JDK 17 ou plus, et pour l'APK l'Android SDK (plateforme 36, build-tools 36.0.0) avec `ANDROID_HOME` défini.
 
 ```
-./gradlew :core:test                 # tests de la logique du jeu
+./gradlew :core:test :game:test      # tests de la logique et de la physique du jeu
 ./gradlew :desktop:run               # lancer le jeu sur bureau (fenêtre portrait)
+./gradlew :desktop:run --args=--demo # idem, avec lâcher automatique de billes
 ./gradlew :android:assembleDebug     # fabriquer l'APK de test
 ```
 

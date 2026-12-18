@@ -15,8 +15,8 @@ android {
         applicationId = "fr.nanou974.melobilles"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.1.0"
     }
 
     compileOptions {
@@ -44,6 +44,7 @@ dependencies {
     implementation("com.badlogicgames.gdx:gdx-backend-android:$gdxVersion")
     nativeAbis.forEach { abi ->
         natives("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-$abi")
+        natives("com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-$abi")
     }
 }
 
