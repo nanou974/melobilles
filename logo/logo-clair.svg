@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>MéloBilles — logo clair</title>
+<defs><radialGradient id="b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3e8f6"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="#dfe6f5"/>
+<g transform="translate(256 256) scale(1.12) translate(-256 -215)">
+<g transform="translate(256 140)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g><g transform="translate(206 205)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g><g transform="translate(306 205)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g><g transform="translate(156 270)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g><g transform="translate(256 270)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g><g transform="translate(356 270)"><ellipse rx="17" ry="12" transform="rotate(-22)" fill="#4a5a8c"/><rect x="13" y="-48" width="5" height="46" rx="2.5" fill="#4a5a8c"/></g>
+<path d="M352 80 Q338 150 284 192" fill="none" stroke="#4a5a8c" stroke-opacity=".6" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/>
+<circle cx="256" cy="212" r="22" fill="#2b3a6b" opacity=".3"/>
+<circle cx="256" cy="205" r="22" fill="url(#b)" stroke="#8da2d8" stroke-width="2"/>
+</g>
+</svg>

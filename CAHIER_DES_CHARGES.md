@@ -1,7 +1,7 @@
 # Cahier des charges — MéloBilles (jeu de billes relaxant pour Android)
 
-> Version 0.2 — document de travail. Aucun choix technique à ce stade.
-> Les éléments marqués **[proposition]** sont des idées de ma part, à valider ou à modifier.
+> Version 0.3 — document de travail. Aucun choix technique à ce stade.
+> Les éléments marqués **[décision]** ont été tranchés par défaut (les six points ouverts de la v0.2). Ils pourront être révisés après les premiers essais en jeu.
 
 ## 1. Vision
 
@@ -55,7 +55,20 @@ Un jeu Android **relaxant, sans pression et sans fin**. Le joueur lâche des bil
 ### 5.2 Prix des billes
 - Chaque bille achetée coûte **un peu plus cher que la précédente** (augmentation progressive, quelques pour cent par achat).
 - Les montants des cases montent avec les niveaux, et le jeu est réglé pour que **le gain moyen d'une bille dépasse toujours son prix**. Le solde augmente donc régulièrement et la progression paraît **inarrêtable**.
-- Les valeurs précises (prix de départ, pente, gains) seront calibrées par simulation lors de la phase technique.
+- **[décision]** Valeurs de départ indicatives, à calibrer par simulation lors de la phase technique :
+
+| Élément | Valeur de départ |
+|---|---|
+| Solde initial | 5 Billets |
+| Stock initial | 5 billes blanches offertes |
+| Prix de la 1re bille blanche | 3 Billets |
+| Hausse du prix par achat | environ +2 % |
+| Gains des 7 cases au niveau 1 (bord → centre → bord) | 1 · 2 · 4 · 8 · 4 · 2 · 1 |
+| Hausse des gains par niveau | environ ×1,3 |
+| Expérience par bille | proportionnelle au gain de la case |
+| Premier niveau | atteint après une dizaine de billes |
+
+  Comme les billes tombent surtout au centre (type planche de Galton), le gain moyen d'une bille blanche au niveau 1 est d'environ 4,8 Billets pour un prix de 3 : la marge reste positive tant que les gains montent plus vite que le prix.
 
 ### 5.3 Filet de sécurité : ne jamais être bloqué
 Le joueur ne doit jamais se retrouver sans pouvoir acheter de bille.
@@ -74,10 +87,10 @@ Les thèmes, les sons et les valeurs de cases ne s'achètent pas : ils évoluent
 ### 6.1 Niveaux
 - Le niveau dépend de l'**expérience accumulée**, gagnée à chaque bille qui atterrit dans une case (plus la case est élevée, plus l'expérience est grande).
 - Les seuils de niveau croissent de façon régulière, de sorte que les niveaux viennent à un rythme agréable sans jamais s'arrêter.
-- Un changement de thème se produit **tous les 5 niveaux** **[proposition]**. Le niveau dans le thème fait monter les gains.
+- Un changement de thème se produit **tous les 5 niveaux** **[décision]**. Le niveau dans le thème fait monter les gains.
 - Après le dernier thème, la liste reprend depuis le début avec une **variante** (autre tonalité, palette légèrement différente), pour que le jeu soit réellement sans fin.
 
-### 6.2 Thèmes **[proposition]**
+### 6.2 Thèmes **[décision]**
 
 | # | Thème | Ambiance visuelle | Forme de la grille | Son |
 |---|---|---|---|---|
@@ -110,33 +123,37 @@ Style minimaliste, doux et non agressif, avec **mode sombre et mode clair**.
 ### 6.5 Vibrations
 - Une **courte vibration** à chaque contact bille/plot.
 - Une vibration **plus longue**, proportionnelle au gain, quand une bille atterrit dans une case.
-- **[proposition]** Pour que le téléphone ne vibre pas en continu quand beaucoup de billes sont en jeu, on limite la fréquence (par exemple une vibration de plot toutes les 50 ms au maximum).
+- **[décision]** Pour que le téléphone ne vibre pas en continu quand beaucoup de billes sont en jeu :
+  - la vibration d'un plot dure environ 10 ms, et deux vibrations de plot sont espacées d'au moins 50 ms ;
+  - la vibration d'une case dure de 30 ms (gain le plus faible) à 200 ms (gain le plus élevé), et prend le dessus sur celles des plots.
 - Désactivables dans les paramètres.
 
-## 7. Billes spéciales **[proposition]**
+## 7. Billes spéciales **[décision]**
 
 Chaque bille spéciale s'achète à l'unité (consommable, comme la blanche), avec un prix supérieur à celui de la blanche. Elle débloque aussi une amélioration permanente achetable avec des Billets (par exemple +10 % à son effet par niveau d'amélioration, plafonné).
 
-| Bille | Capacité | Intérêt |
-|---|---|---|
-| **Blanche** | aucune | la base, la moins chère |
-| **Dorée** | gain de la case ×2 | simple et gratifiant |
-| **Acier** | plus lourde, tombe plus vite et pousse les autres billes | joue avec la physique |
-| **Plume** | très légère, flotte et touche beaucoup de plots | génère de longues mélodies, plus d'expérience |
-| **Caoutchouc** | rebonds très vifs | trajectoires imprévisibles |
-| **Jumelle** | se divise en deux billes au premier plot touché | double la mélodie et le gain potentiel |
-| **Aimant** | légèrement attirée vers le centre | plus de chances d'atteindre les cases rentables |
-| **Arc-en-ciel** | gain qui augmente avec le nombre de plots touchés | récompense les longs trajets |
+| Bille | Capacité | Intérêt | Débloquée au niveau | Prix (× la blanche) |
+|---|---|---|---|---|
+| **Blanche** | aucune | la base, la moins chère | 1 | ×1 |
+| **Dorée** | gain de la case ×2 | simple et gratifiant | 3 | ×3 |
+| **Plume** | très légère, flotte et touche beaucoup de plots | génère de longues mélodies, plus d'expérience | 6 | ×2 |
+| **Acier** | plus lourde, tombe plus vite et pousse les autres billes | joue avec la physique | 9 | ×3 |
+| **Caoutchouc** | rebonds très vifs | trajectoires imprévisibles | 12 | ×2 |
+| **Jumelle** | se divise en deux billes au premier plot touché | double la mélodie et le gain potentiel | 15 | ×5 |
+| **Aimant** | légèrement attirée vers le centre | plus de chances d'atteindre les cases rentables | 18 | ×4 |
+| **Arc-en-ciel** | gain qui augmente avec le nombre de plots touchés | récompense les longs trajets | 22 | ×6 |
 
-Les billes spéciales sont débloquées progressivement par niveau (une ou deux par palier de thème), pour introduire la variété sans surcharger.
+Les billes spéciales sont débloquées une par une, environ tous les 3 niveaux, pour introduire la variété sans surcharger. Le prix de chaque type monte de façon progressive, comme celui de la blanche.
 
 ## 8. Automate
 
-- Prix d'achat unique, accessible après quelques minutes de jeu.
-- Délai de départ : 10 s. Améliorations successives : 8 s, 6 s, 4 s, 3 s, 2 s, 1,5 s, 1 s **[proposition]**, avec un prix croissant.
-- Il lâche une bille du stock, de préférence la dernière sélectionnée par le joueur. Le joueur choisit quel type de bille l'automate utilise.
+- **[décision]** Débloqué au **niveau 2**, achetable une seule fois, à un prix accessible après quelques minutes de jeu.
+- Délai de départ : 10 s. Améliorations successives : 8 s, 6 s, 4 s, 3 s, 2 s, 1,5 s, 1 s, avec un prix croissant.
+- **[décision]** Il puise dans le **stock** du joueur, comme un lâcher manuel. Le joueur choisit le type de bille qu'il utilise.
+- **[décision]** Option **"Réapprovisionnement automatique"** (activée par défaut, désactivable) : quand le stock du type choisi est vide, l'automate achète lui-même une bille de ce type si le solde le permet. Sans cela, l'automate s'arrêterait dès que le stock serait vide, ce qui irait contre l'esprit détente.
+- L'automate lâche ses billes à une **position aléatoire** en haut du tableau.
 
-## 9. Prestige **[proposition]**
+## 9. Prestige **[décision]**
 
 Le prestige est **optionnel** et jamais obligatoire. Il s'appelle **Renaissance**.
 
@@ -159,7 +176,7 @@ Le prestige est **optionnel** et jamais obligatoire. Il s'appelle **Renaissance*
   - réinitialisation (reset), avec confirmation ;
   - **code de sauvegarde / QR code** pour transférer sa progression.
 
-### 10.1 Statistiques **[proposition]**
+### 10.1 Statistiques **[décision]**
 - Nombre total de billes lancées.
 - **Nombre moyen de billes par minute** (calculé sur le temps de jeu effectif).
 - Temps de jeu total.
@@ -182,14 +199,22 @@ Tableau des meilleurs scores.
 - 100 % gratuit, sans publicité, sans achat intégré.
 - Projet **personnel** : pas de publication commerciale prévue pour l'instant.
 
-## 12. Points restant à valider
+## 12. Décisions prises par défaut (v0.3)
 
-1. **Automate et stock** : l'automate prend-il ses billes dans le stock, comme le joueur ? (Hypothèse retenue ci-dessus.) Ou peut-on aussi lui acheter une option "achat automatique" ?
-2. **Catalogue des billes spéciales** (§7) : à valider ou modifier.
-3. **Liste des thèmes** (§6.2) et rythme d'un thème tous les 5 niveaux.
-4. **Prestige** (§9) : forme et bonus.
-5. **Statistiques** (§10.1) : à valider.
-6. **Vibrations** : plafond de fréquence (§6.5).
+Ces six points étaient ouverts dans la v0.2. Ils sont tranchés pour pouvoir avancer, et pourront être révisés après les premiers essais en jeu.
+
+1. **Automate et stock** (§8) : il puise dans le stock et peut réapprovisionner automatiquement, option désactivable.
+2. **Catalogue des billes spéciales** (§7) : 8 billes, débloquées de façon progressive entre les niveaux 1 et 22.
+3. **Thèmes** (§6.2) : 10 thèmes, un changement tous les 5 niveaux, puis un nouveau cycle avec variantes.
+4. **Prestige** (§9) : *Renaissance*, optionnelle, à partir du niveau 30, +20 % de Billets par rang.
+5. **Statistiques** (§10.1) : liste retenue telle quelle.
+6. **Vibrations** (§6.5) : 10 ms par plot (espacées de 50 ms au moins), 30 à 200 ms par case selon le gain.
+
+## 12 bis. Identité visuelle
+
+- **Nom** : **MéloBilles**.
+- **Logo** : plots en forme de notes de musique, disposés en triangle, avec une bille blanche qui tombe au milieu. Fichiers dans `logo/` (versions sombre et claire, esquisses écartées dans `logo/esquisses/`).
+- **Palette** de départ : bleu nuit `#1c2541`, bleu lavande `#8da2d8`, blanc cassé `#f4efe6`, or doux `#ffd98a`.
 
 ## 13. Hors périmètre (pour l'instant)
 

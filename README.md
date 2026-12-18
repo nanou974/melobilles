@@ -9,4 +9,6 @@ Un jeu Android **relaxant et sans fin** : on lâche des billes qui rebondissent 
 
 ## État du projet
 
+![Logo MéloBilles](logo/logo-sombre.svg)
+
 Phase de conception. Le cahier des charges est dans [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
