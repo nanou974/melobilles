@@ -1,6 +1,6 @@
 # Architecture technique — MéloBilles
 
-> Version 0.1. Complète le [cahier des charges](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
+> Version 0.2. Complète le [cahier des charges](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
 
 ## 1. Choix retenus
 
@@ -9,21 +9,19 @@
 | Langage | **Kotlin** |
 | Moteur | **libGDX** (rendu 2D, entrées, audio, Box2D) |
 | Physique | **Box2D** (extension libGDX, version exacte à confirmer au démarrage) |
-| Cible | Android 8.0 et plus (`minSdk 26`), portrait uniquement, téléphones et tablettes |
+| Cible | Android 8.0 et plus (`minSdk 26`, `compileSdk` et `targetSdk` 36), portrait uniquement, téléphones et tablettes |
 | Build | **Gradle** (wrapper) |
-| Test pendant le développement | **APK installé à la main**, fabriqué par GitHub Actions |
+| Test pendant le développement | **APK installé à la main** (fabriqué sur place et par GitHub Actions) |
 | Identifiant d'application | `fr.nanou974.melobilles` (à confirmer) |
 
 Versions disponibles au moment de l'écriture : libGDX 1.14.2, Kotlin 2.5.0, ZXing 3.5.4, Gradle 9.9.
 
-## 2. Contrainte d'environnement importante
+## 2. Environnement de développement
 
-L'environnement de développement de Claude ne peut pas télécharger l'Android SDK (`dl.google.com` est refusé). Conséquences :
-- l'APK n'est **pas fabriqué localement** : il l'est par **GitHub Actions**, qui dispose de l'Android SDK ;
-- la logique du jeu et l'affichage sont testés sur une version **bureau** (LWJGL3, lancée sous écran virtuel) et par des tests unitaires JVM ;
-- ce qui ne peut être vérifié que sur ton téléphone : vibrations, latence réelle du son, fluidité, scan du QR code.
-
-Autre option : autoriser `dl.google.com` dans les paramètres réseau de l'environnement, pour construire aussi l'APK ici. Cela n'ajouterait pas d'émulateur.
+- L'Android SDK est installé dans l'environnement de développement de Claude (après autorisation du réseau vers `dl.google.com`). L'APK peut donc être **fabriqué sur place** et aussi par **GitHub Actions**.
+- Le dépôt Maven `repo.maven.apache.org` renvoie des erreurs de limite de débit dans cet environnement : le projet utilise le miroir officiel `repo1.maven.org`. Si un téléchargement échoue avec une erreur 429, relancer la commande suffit (les fichiers déjà reçus sont conservés).
+- Il n'y a **pas d'émulateur Android**. La logique du jeu et l'affichage sont testés sur la version **bureau** (LWJGL3, sous écran virtuel) et par des tests unitaires JVM.
+- Ce qui ne se vérifie que sur ton téléphone : vibrations, latence réelle du son, fluidité, scan du QR code.
 
 ## 3. Découpage en modules
 
@@ -93,7 +91,7 @@ Le son est le cœur de l'expérience. Choix proposé :
 
 | Étape | Contenu | Ce que tu peux essayer |
 |---|---|---|
-| **0. Squelette** | Projet Gradle, modules, CI, APK qui affiche un écran vide | Installer l'APK, voir l'icône et l'écran |
+| **0. Squelette** (fait) | Projet Gradle, modules, CI, APK qui affiche un écran vide | Installer l'APK, voir l'icône et l'écran |
 | **1. Prototype physique** | Tableau, plots, 7 cases, lâcher au doigt, son de base, test de charge | Lâcher des billes, juger le rebond et la fluidité |
 | **2. Cœur du jeu** | Économie, stock, boutique, niveaux, filet de sécurité, sauvegarde locale | Jouer la boucle complète |
 | **3. Son et thèmes** | Moteur sonore, vibrations, thèmes 1 à 3, mode sombre et clair | Écouter les mélodies |

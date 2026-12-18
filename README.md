@@ -11,4 +11,21 @@ Un jeu Android **relaxant et sans fin** : on lâche des billes qui rebondissent 
 
 ![Logo MéloBilles](logo/logo-sombre.svg)
 
-Phase de conception. Le cahier des charges est dans [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md). Aucun code pour l'instant.
+Étape 0 terminée : le squelette du projet et un APK de test (fond bleu nuit, bille blanche qui tombe).
+
+- [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md) : ce que le jeu doit faire.
+- [ARCHITECTURE.md](ARCHITECTURE.md) : choix techniques et feuille de route.
+
+## Construire et lancer
+
+Prérequis : JDK 17 ou plus, et pour l'APK l'Android SDK (plateforme 36, build-tools 36.0.0) avec `ANDROID_HOME` défini.
+
+```
+./gradlew :core:test                 # tests de la logique du jeu
+./gradlew :desktop:run               # lancer le jeu sur bureau (fenêtre portrait)
+./gradlew :android:assembleDebug     # fabriquer l'APK de test
+```
+
+L'APK est produit dans `android/build/outputs/apk/debug/android-debug.apk`. Il est aussi fabriqué à chaque envoi sur `main` par GitHub Actions (onglet *Actions*, artefact `melobilles-debug-apk`).
+
+Pour l'installer : copier l'APK sur le téléphone, l'ouvrir, et autoriser l'installation depuis cette source si Android le demande.
