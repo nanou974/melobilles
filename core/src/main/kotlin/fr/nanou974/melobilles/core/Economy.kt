@@ -7,7 +7,7 @@ import kotlin.math.round
 /** Réglages de l'économie : tout se règle ici, à un seul endroit. */
 object EconomyConfig {
     const val START_BALANCE = 25.0
-    const val START_STOCK = 5
+    const val START_STOCK = 0
 
     /**
      * Les gains des cases du tableau sont des proportions (1, 2, 4, 8...) ; elles sont multipliées par cette unité.

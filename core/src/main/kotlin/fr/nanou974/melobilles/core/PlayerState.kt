@@ -66,6 +66,15 @@ class PlayerState(snapshot: Snapshot = Snapshot()) {
         return true
     }
 
+    /**
+     * Lâcher une bille : utilise une bille offerte s'il y en a une, sinon le prix de la bille est
+     * déduit automatiquement du solde. Renvoie faux si les Billets ne suffisent pas.
+     */
+    fun launch(): Boolean {
+        if (stock <= 0 && !buy()) return false
+        return takeBall()
+    }
+
     /** Retire une bille du stock pour la lâcher. Une bille ne sert qu'une fois. */
     fun takeBall(): Boolean {
         if (stock <= 0) return false

@@ -28,7 +28,6 @@ class GameSessionTest {
         var stuckFor = 0f
         while (t < minutes * 60f) {
             val p = session.player
-            if (p.stock == 0 && p.canBuy) session.buy()
             session.tryDrop(BoardLayout.WIDTH / 2f + (random.nextFloat() - 0.5f) * 2f)
             session.update(dt)
             session.board.events.clear()
@@ -63,16 +62,16 @@ class GameSessionTest {
         session.dropFree(BoardLayout.WIDTH / 2f)
         repeat(60 * 20) { session.update(BoardWorld.STEP); session.board.events.clear() }
         assertEquals(0L, session.player.ballsLanded)
-        assertEquals(5, session.player.stock)
+        assertEquals(0, session.player.stock)
+        assertEquals(25.0, session.player.balance)
     }
 
     @Test
-    fun dropsAreSpacedAndNeedStock() {
+    fun eachDropDeductsThePriceWithoutDelay() {
         val session = GameSession(BoardWorld(Random(4)))
         assertEquals(DropResult.OK, session.tryDrop(4f))
-        assertEquals(DropResult.TOO_SOON, session.tryDrop(4f))
-        repeat(40) { session.update(0.1f) }
-        repeat(4) { assertEquals(DropResult.OK, session.tryDrop(4f)); session.update(0.6f) }
-        assertEquals(DropResult.NO_STOCK, session.tryDrop(4f))
+        assertEquals(10.0, session.player.balance)
+        assertEquals(DropResult.NO_FUNDS, session.tryDrop(4f))
+        assertEquals(10.0, session.player.balance)
     }
 }

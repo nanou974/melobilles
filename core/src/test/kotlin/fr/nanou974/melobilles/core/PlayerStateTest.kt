@@ -13,7 +13,7 @@ class PlayerStateTest {
     fun aNewPlayerStartsWithTheDocumentedBalanceAndStock() {
         val p = PlayerState()
         assertEquals(25.0, p.balance)
-        assertEquals(5, p.stock)
+        assertEquals(0, p.stock)
         assertEquals(1, p.level)
         assertEquals(15.0, p.price)
     }
@@ -136,5 +136,15 @@ class PlayerStateTest {
         assertNull(SaveCodec.decode("melobilles-save\nversion=1\nstock=abc"))
         assertNull(SaveCodec.decode("melobilles-save\nversion=1\nlandedPerSlot=1,2,3"))
         assertNotNull(SaveCodec.decode("melobilles-save\nversion=1"), "les valeurs absentes prennent leur valeur de départ")
+    }
+
+    @Test
+    fun launchingDeductsThePriceOrRefuses() {
+        val p = PlayerState(Snapshot(balance = 20.0, stock = 0))
+        assertTrue(p.launch())
+        assertEquals(5.0, p.balance)
+        assertFalse(p.launch())
+        assertEquals(5.0, p.balance)
+        assertEquals(0, p.stock)
     }
 }

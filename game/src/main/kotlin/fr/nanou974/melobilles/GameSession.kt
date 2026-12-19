@@ -11,7 +11,7 @@ sealed interface SessionEvent {
     data object Rescue : SessionEvent
 }
 
-enum class DropResult { OK, TOO_SOON, NO_STOCK }
+enum class DropResult { OK, NO_FUNDS }
 
 /**
  * Colle la progression du joueur ([PlayerState]) et le tableau ([BoardWorld]) : aucune dépendance au rendu,
@@ -20,22 +20,17 @@ enum class DropResult { OK, TOO_SOON, NO_STOCK }
 class GameSession(val board: BoardWorld, val player: PlayerState = PlayerState()) {
     val events = ArrayList<SessionEvent>()
     private var clock = 0.0
-    private var lastDrop = -100.0
 
     /** Vrai si la progression a changé depuis la dernière sauvegarde. */
     var dirty = false
         private set
 
     fun tryDrop(x: Float): DropResult {
-        if (clock - lastDrop < DROP_DELAY) return DropResult.TOO_SOON
-        if (!player.takeBall()) return DropResult.NO_STOCK
-        lastDrop = clock
+        if (!player.launch()) return DropResult.NO_FUNDS
         board.drop(x, paying = true)
         dirty = true
         return DropResult.OK
     }
-
-    fun buy(): Boolean = player.buy().also { if (it) dirty = true }
 
     /** Bille de test : ne coûte rien et ne rapporte rien. */
     fun dropFree(x: Float) = board.drop(x, paying = false)
@@ -61,8 +56,4 @@ class GameSession(val board: BoardWorld, val player: PlayerState = PlayerState()
     }
 
     fun snapshot(): Snapshot = player.snapshot()
-
-    companion object {
-        const val DROP_DELAY = 0.5
-    }
 }

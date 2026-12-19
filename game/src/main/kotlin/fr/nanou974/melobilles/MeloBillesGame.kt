@@ -59,12 +59,9 @@ class MeloBillesGame(
     private val pendingNotes = ArrayList<Pair<Float, Int>>()
     private var shownBalance = 0.0
     private var autoSaveTimer = 0f
-    private var buyHeldSince = -1f
-    private var lastRepeatBuy = 0f
     private var hintUntil = -10f
     private var topBarPx = 0f
     private var bottomBarPx = 0f
-    private var buyButton = com.badlogic.gdx.math.Rectangle()
 
     private var clock = 0f
     private var lastPlotTick = -10f
@@ -92,11 +89,7 @@ class MeloBillesGame(
         Gdx.input.inputProcessor = object : InputAdapter() {
             override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
                 val py = Gdx.graphics.height - screenY.toFloat()
-                if (pointer == 0 && buyButton.contains(screenX.toFloat(), py)) {
-                    buyHeldSince = clock
-                    lastRepeatBuy = clock
-                    buyOne()
-                } else if (pointer == 0 && py > bottomBarPx && py < Gdx.graphics.height - topBarPx) {
+                if (pointer == 0 && py > bottomBarPx && py < Gdx.graphics.height - topBarPx) {
                     val world = viewport.unproject(Vector2(screenX.toFloat(), screenY.toFloat()))
                     tryDrop(world.x)
                 } else if (pointer >= 1) {
@@ -106,7 +99,6 @@ class MeloBillesGame(
             }
 
             override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-                if (pointer == 0) buyHeldSince = -1f
                 return true
             }
 
@@ -120,7 +112,7 @@ class MeloBillesGame(
     override fun resize(width: Int, height: Int) {
         val d = hudScale()
         topBarPx = 56f * d
-        bottomBarPx = 112f * d
+        bottomBarPx = 44f * d
         val areaH = (height - topBarPx - bottomBarPx).coerceAtLeast(1f)
         val scale = minOf(width / BoardLayout.WIDTH, areaH / BoardLayout.HEIGHT)
         val w = (BoardLayout.WIDTH * scale).toInt()
@@ -132,8 +124,6 @@ class MeloBillesGame(
         viewport.camera.viewportHeight = BoardLayout.HEIGHT
         viewport.camera.update()
         hudMatrix.setToOrtho2D(0f, 0f, width.toFloat(), height.toFloat())
-        val bw = minOf(width - 24f * d, 320f * d)
-        buyButton.set((width - bw) / 2f, 14f * d, bw, 64f * d)
     }
 
     override fun render() {
@@ -158,21 +148,7 @@ class MeloBillesGame(
     }
 
     private fun tryDrop(x: Float) {
-        when (session.tryDrop(x)) {
-            DropResult.NO_STOCK -> {
-                hintUntil = clock + 2.5f
-            }
-            else -> Unit
-        }
-    }
-
-    private fun buyOne() {
-        if (session.buy()) {
-            notes.playPlot(7, 0.6f, 0f)
-            haptics.vibrate(HapticProfile.PLOT.durationMs, HapticProfile.PLOT.amplitude)
-        } else {
-            hintUntil = clock + 2.5f
-        }
+        if (session.tryDrop(x) == DropResult.NO_FUNDS) hintUntil = clock + 2.5f
     }
 
     /** Rafale de billes de test (sans coût ni gain) pour la mesure de charge. */
@@ -204,10 +180,6 @@ class MeloBillesGame(
                 notes.playSlot(degree, 0.6f, 0f)
                 it.remove()
             }
-        }
-        if (buyHeldSince >= 0f && clock - buyHeldSince > 0.5f && clock - lastRepeatBuy > 0.12f) {
-            lastRepeatBuy = clock
-            buyOne()
         }
         if (save) {
             autoSaveTimer += delta
@@ -367,14 +339,6 @@ class MeloBillesGame(
         shapes.rect(12f * d, h - topBarPx + 10f * d, barW, 8f * d)
         shapes.color = XP_FRONT
         shapes.rect(12f * d, h - topBarPx + 10f * d, barW * session.player.levelProgress.toFloat(), 8f * d)
-        // Bouton d'achat
-        val p = session.player
-        val held = buyHeldSince >= 0f
-        shapes.color = if (p.canBuy) (if (held) BUY_PRESSED else BUY) else BUY_OFF
-        shapes.rect(buyButton.x, buyButton.y, buyButton.width, buyButton.height)
-        // Icône de bille du stock
-        shapes.color = Color.WHITE
-        shapes.circle(18f * d + 8f * d, bottomBarPx - 14f * d - 8f * d, 7f * d, 20)
     }
 
     private fun text(str: String, x: Float, y: Float, size: Float, color: Color, align: Int = 0, width: Float = 0f) {
@@ -396,15 +360,13 @@ class MeloBillesGame(
         val p = session.player
         text("Niveau ${p.level}", 12f * d, h - 12f * d, 1.3f, HUD_STRONG)
         text("${CompactNumber.format(shownBalance)} Billets", 0f, h - 12f * d, 1.3f, HUD_STRONG, 2, w - 12f * d)
-        // Stock
-        text("x ${p.stock}", 40f * d, bottomBarPx - 10f * d, 1.3f, HUD_STRONG)
-        text("FPS ${Gdx.graphics.framesPerSecond} · billes ${board.balls.size}", 0f, bottomBarPx - 12f * d, 0.8f, HUD, 2, w - 12f * d)
-        // Bouton d'achat
-        text("Acheter une bille", buyButton.x, buyButton.y + buyButton.height - 12f * d, 1.2f, BUY_TEXT, 1, buyButton.width)
-        text("${CompactNumber.format(p.price)} Billets", buyButton.x, buyButton.y + buyButton.height - 36f * d, 1.0f, BUY_TEXT, 1, buyButton.width)
+        val price = CompactNumber.format(p.price)
+        val ok = p.stock > 0 || p.canBuy
+        text(if (p.stock > 0) "Bille offerte" else "Bille : $price Billets", 12f * d, bottomBarPx - 24f * d, 1.2f, if (ok) HUD_STRONG else HUD)
+        text("FPS ${Gdx.graphics.framesPerSecond} · billes ${board.balls.size}", 0f, bottomBarPx - 28f * d, 0.8f, HUD, 2, w - 12f * d)
         // Aide et annonces
         if (clock < hintUntil) {
-            val msg = if (p.stock <= 0) "Plus de bille : achetez-en une ci-dessous" else "Pas assez de Billets"
+            val msg = "Pas assez de Billets"
             text(msg, 0f, bottomBarPx + 36f * d, 1.0f, HUD_STRONG, 1, w)
         }
         var y = h * 0.62f
@@ -436,7 +398,6 @@ class MeloBillesGame(
 
     private companion object {
         /** Délai minimum entre deux lâchers au doigt (cahier des charges : une demi-seconde). */
-        const val DROP_DELAY = 0.5f
         const val BURST_SIZE = 40
 
         /** Le texte par défaut fait 15 pixels ; en unités du monde (tableau de 9 × 16) il faut le réduire. */
