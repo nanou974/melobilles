@@ -56,9 +56,31 @@ class EconomyTest {
     }
 
     @Test
-    fun theFirstLevelComesAfterAboutTenBalls() {
+    fun theFirstLevelComesAfterAboutSixtyBalls() {
         val ballsNeeded = EconomyConfig.FIRST_LEVEL_XP / Economy.TYPICAL_AVERAGE_GAIN_LEVEL_1
-        assertTrue(ballsNeeded in 8.0..14.0, "premier niveau après $ballsNeeded billes")
+        assertTrue(ballsNeeded in 40.0..90.0, "premier niveau après $ballsNeeded billes")
+    }
+
+    /** Le rythme voulu : lent. À une bille toutes les 2 s, le niveau 5 demande environ 20 min, le niveau 20 des dizaines d'heures. */
+    @Test
+    fun progressionIsSlowAndKeepsSlowingDown() {
+        fun ballsToReach(target: Int): Double {
+            var balls = 0.0
+            for (level in 1 until target) {
+                val gain = Economy.TYPICAL_AVERAGE_GAIN_LEVEL_1 * Math.pow(EconomyConfig.GAIN_GROWTH, (level - 1).toDouble())
+                balls += (Economy.xpForLevel(level + 1) - Economy.xpForLevel(level)) / gain
+            }
+            return balls
+        }
+        assertTrue(ballsToReach(6) in 300.0..1500.0, "niveau 6 : ${ballsToReach(6)} billes")
+        assertTrue(ballsToReach(11) > 1200.0, "niveau 11 : ${ballsToReach(11)} billes")
+        assertTrue(ballsToReach(21) > 8000.0, "niveau 21 : ${ballsToReach(21)} billes")
+        var previous = 0.0
+        for (level in 2..60) {
+            val step = ballsToReach(level) - ballsToReach(level - 1)
+            assertTrue(step >= previous, "chaque niveau demande au moins autant de billes que le précédent")
+            previous = step
+        }
     }
 
     /**
@@ -72,7 +94,7 @@ class EconomyTest {
         var purchases = 0L
         var worstRatio = Double.MAX_VALUE
         var lastLevel = 1
-        while (lastLevel < 150) {
+        while (lastLevel < 40) {
             val level = Economy.levelFor(xp)
             val gain = Economy.TYPICAL_AVERAGE_GAIN_LEVEL_1 * EconomyConfig.GAIN_GROWTH.let { Math.pow(it, (level - 1).toDouble()) }
             val ratio = gain / Economy.ballPrice(purchases)
@@ -82,7 +104,7 @@ class EconomyTest {
             lastLevel = level
             if (purchases > 5_000_000) break
         }
-        assertTrue(lastLevel >= 150, "le niveau 150 doit être atteignable")
+        assertTrue(lastLevel >= 40, "le niveau 40 doit être atteignable")
         assertTrue(worstRatio >= 1.2, "marge gain/prix trop faible : $worstRatio (facteur $avgFactor)")
     }
 }

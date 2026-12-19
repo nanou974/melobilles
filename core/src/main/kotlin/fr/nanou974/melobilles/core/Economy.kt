@@ -23,17 +23,20 @@ object EconomyConfig {
      * que la précédente, mais la hausse reste lente. Une hausse exponentielle (+2 % par achat) finirait par dépasser
      * les gains, qui ne croissent qu'avec le niveau : le jeu ne doit jamais s'essouffler.
      */
-    const val PRICE_SCALE = 200.0
+    const val PRICE_SCALE = 1500.0
     const val PRICE_EXPONENT = 1.5
 
     /** Les gains des 7 cases sont multipliés par ce facteur à chaque niveau. */
     const val GAIN_GROWTH = 1.5
 
     /** Expérience nécessaire pour passer du niveau 1 au niveau 2. */
-    const val FIRST_LEVEL_XP = 200.0
+    const val FIRST_LEVEL_XP = 1200.0
 
-    /** Chaque niveau demande un peu plus de billes que le précédent (1,5 × 1,04). */
-    const val XP_GROWTH = 1.56
+    /**
+     * L'expérience demandée croît plus vite (×1,8) que les gains (×1,5) : le nombre de billes à lâcher par niveau
+     * augmente de 20 % à chaque niveau (environ 60 billes au niveau 1, 450 au niveau 10, 3 000 au niveau 20).
+     */
+    const val XP_GROWTH = 1.8
 
     const val MAX_LEVEL = 1000
 }
