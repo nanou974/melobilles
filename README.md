@@ -32,3 +32,9 @@ Prérequis : JDK 17 ou plus, et pour l'APK l'Android SDK (plateforme 36, build-t
 L'APK est produit dans `android/build/outputs/apk/debug/android-debug.apk`. Il est aussi fabriqué à chaque envoi sur `main` par GitHub Actions (onglet *Actions*, artefact `melobilles-debug-apk`).
 
 Pour l'installer : copier l'APK sur le téléphone, l'ouvrir, et autoriser l'installation depuis cette source si Android le demande.
+
+## État
+
+- Étape 1 : tableau, physique, sons, vibrations (fait).
+- Étape 2 : économie (Billets, stock, boutique, niveaux, bille de secours) et sauvegarde locale (fait, v0.2.0).
+- Prix d'une bille : `15·(1+n/200)^1,5` Billets ; gains des cases ×1,5 par niveau (unité de base 5 Billets) ; départ : 25 Billets et 5 billes.

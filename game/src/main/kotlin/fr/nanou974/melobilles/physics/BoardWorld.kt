@@ -19,7 +19,7 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /** Une bille en jeu. */
-class Ball(val body: Body) {
+class Ball(val body: Body, val paying: Boolean = true) {
     /** Temps passé (en secondes) sans bouger ni être touchée. */
     var idleTime = 0f
     var removed = false
@@ -38,7 +38,7 @@ class Slot(val index: Int, val gain: Int) {
 /** Ce qui s'est passé pendant la simulation, à jouer en son, vibration ou animation. */
 sealed interface BoardEvent {
     data class PlotHit(val peg: Peg, val speed: Float) : BoardEvent
-    data class SlotHit(val slot: Slot) : BoardEvent
+    data class SlotHit(val slot: Slot, val paying: Boolean = true) : BoardEvent
 }
 
 /** Réglages de la physique : c'est ici que se joue le « toucher » du jeu. */
@@ -91,7 +91,7 @@ class BoardWorld(
     }
 
     /** Lâche une bille à la position [x] (en haut du tableau). */
-    fun drop(x: Float) {
+    fun drop(x: Float, paying: Boolean = true) {
         val def = BodyDef().apply {
             type = BodyDef.BodyType.DynamicBody
             // Léger décalage aléatoire : évite qu'une bille reste en équilibre sur un plot, et casse la régularité de la grille.
@@ -110,7 +110,7 @@ class BoardWorld(
             },
         )
         shape.dispose()
-        val ball = Ball(body)
+        val ball = Ball(body, paying)
         body.userData = ball
         balls += ball
         dropped++
@@ -242,7 +242,7 @@ class BoardWorld(
                     toRemove += ball
                     landed++
                     target.shake = 1f
-                    events += BoardEvent.SlotHit(target)
+                    events += BoardEvent.SlotHit(target, ball.paying)
                 }
                 else -> (other.body.userData as? Ball)?.let { ball.idleTime = 0f; it.idleTime = 0f }
             }
