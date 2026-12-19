@@ -16,12 +16,12 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.viewport.ExtendViewport
 import fr.nanou974.melobilles.audio.NoteBank
 import fr.nanou974.melobilles.core.BoardLayout
+import fr.nanou974.melobilles.core.HapticProfile
 import fr.nanou974.melobilles.core.PentatonicScale
 import fr.nanou974.melobilles.physics.BoardEvent
 import fr.nanou974.melobilles.physics.BoardWorld
 import fr.nanou974.melobilles.platform.Haptics
 import fr.nanou974.melobilles.platform.NoHaptics
-import kotlin.math.log2
 import kotlin.random.Random
 
 /**
@@ -51,6 +51,10 @@ class MeloBillesGame(
     private var clock = 0f
     private var lastDrop = -10f
     private var lastPlotTick = -10f
+
+    /** Instant jusqu'auquel une secousse de case est en cours : on ne la coupe pas avec des tics de plot. */
+    private var slotRumbleUntil = -10f
+    private var slotRumbleAmplitude = 0
     private var autoDropTimer = 0f
     private var plotHitsLastSecond = 0
     private var plotHitsCounter = 0
@@ -125,20 +129,22 @@ class MeloBillesGame(
                     plotHitsCounter++
                     val volume = (event.speed / 14f).coerceIn(0.15f, 1f)
                     notes.playPlot(event.peg.degree, volume, panFor(event.peg.x))
-                    if (clock - lastPlotTick >= PLOT_HAPTIC_INTERVAL) {
+                    if (clock >= slotRumbleUntil && clock - lastPlotTick >= HapticProfile.PLOT_MIN_INTERVAL) {
                         lastPlotTick = clock
-                        haptics.vibrate(PLOT_HAPTIC_MS, PLOT_HAPTIC_AMPLITUDE)
+                        haptics.vibrate(HapticProfile.PLOT.durationMs, HapticProfile.PLOT.amplitude)
                     }
                 }
                 is BoardEvent.SlotHit -> {
                     val slot = event.slot
                     val degree = PentatonicScale.slotDegree(slot.gain)
-                    notes.playSlot(degree, 0.9f, panFor(BoardLayout.slotCenterX(slot.index)))
-                    val strength = log2(slot.gain.toFloat()) / log2(BoardLayout.SLOT_GAINS.max().toFloat())
-                    haptics.vibrate(
-                        (SLOT_HAPTIC_MIN_MS + (SLOT_HAPTIC_MAX_MS - SLOT_HAPTIC_MIN_MS) * strength).toInt(),
-                        (120 + 135 * strength).toInt(),
-                    )
+                    notes.playSlot(degree, SLOT_VOLUME, panFor(BoardLayout.slotCenterX(slot.index)))
+                    val rumble = HapticProfile.slot(slot.gain, BoardLayout.SLOT_GAINS.max())
+                    // Une secousse plus faible ne remplace pas une secousse plus forte encore en cours.
+                    if (clock >= slotRumbleUntil || rumble.amplitude >= slotRumbleAmplitude) {
+                        slotRumbleUntil = clock + rumble.durationMs / 1000f
+                        slotRumbleAmplitude = rumble.amplitude
+                        haptics.vibrate(rumble.durationMs, rumble.amplitude)
+                    }
                 }
             }
         }
@@ -278,14 +284,8 @@ class MeloBillesGame(
         /** Le texte par défaut fait 15 pixels ; en unités du monde (tableau de 9 × 16) il faut le réduire. */
         const val WORLD_FONT_SCALE = 0.022f
 
-        /** Vibration courte à chaque plot, espacée pour ne pas vibrer en continu. */
-        const val PLOT_HAPTIC_MS = 12
-        const val PLOT_HAPTIC_AMPLITUDE = 80
-        const val PLOT_HAPTIC_INTERVAL = 0.05f
-
-        /** Vibration d'une case : de 30 ms (gain minimum) à 200 ms (gain maximum). */
-        const val SLOT_HAPTIC_MIN_MS = 30
-        const val SLOT_HAPTIC_MAX_MS = 200
+        /** Volume des cloches des cases (adouci après les premiers essais). */
+        const val SLOT_VOLUME = 0.7f
 
         val BACKGROUND: Color = Color.valueOf("141b30")
         val PANEL: Color = Color.valueOf("1c2541")

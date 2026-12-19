@@ -107,7 +107,7 @@ Réglages validés par simulation (tests dans `game/src/test`) :
 |---|---|---|
 | Gravité | 24 unités/s² | chute dynamique malgré l'amortissement |
 | Amortissement de l'air | 4 | vitesse latérale éteinte à chaque rangée : chute lente et répartition en cloche |
-| Rebond bille / plot | 0,2 / 0,3 | rebonds visibles mais courts |
+| Rebond bille / plot | 0,4 / 0,9 | rebond vif sur les plots (0,3 était jugé « mou » sur téléphone) ; la répartition reste en cloche |
 | Frottement | bille 0,2, plot 0,1 | sans effet notable sur la répartition |
 | Grille | 11 rangées en quinconce sur toute la largeur | un triangle éjecte les billes sur les côtés |
 | Marge paroi → plot | 0,6 | à moins de 0,42, une bille se coince entre paroi et plot |

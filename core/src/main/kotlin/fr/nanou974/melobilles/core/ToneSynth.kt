@@ -17,12 +17,12 @@ object ToneSynth {
         0.6 * attack * (body + knock)
     }
 
-    /** Note cristalline, type cloche : utilisée pour les cases. */
+    /** Note de cloche douce (peu d'aigus, attaque arrondie) : utilisée pour les cases. */
     fun bell(frequency: Double, seconds: Double = 1.2): ShortArray {
         val partials = doubleArrayOf(1.0, 2.0, 2.76, 5.4)
-        val amplitudes = doubleArrayOf(1.0, 0.5, 0.35, 0.15)
+        val amplitudes = doubleArrayOf(1.0, 0.3, 0.12, 0.03)
         return render(seconds) { t ->
-            val attack = 1.0 - exp(-t / 0.001)
+            val attack = 1.0 - exp(-t / 0.004)
             var sum = 0.0
             for (i in partials.indices) {
                 sum += amplitudes[i] * sin(2 * PI * frequency * partials[i] * t) * exp(-t / (0.6 / (1 + i * 0.6)))

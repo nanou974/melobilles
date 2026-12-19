@@ -112,7 +112,7 @@ Le thème 1 (**Papier**) est le thème de départ, volontairement le plus épur�
 ### 6.3 Son
 - Chaque contact bille/plot joue une note. Chaque thème a sa **gamme** et son **instrument**, choisis pour que le résultat reste mélodieux quoi qu'il arrive.
 - La note d'un plot dépend de sa position dans la grille, de sorte que la grille forme un "clavier".
-- Chaque case atteinte joue une note dont la **hauteur est proportionnelle à son montant**.
+- Chaque case atteinte joue une note de cloche douce dont la **hauteur est proportionnelle à son montant** (de Do5 à Sol5, adoucie après les premiers essais : les premières cloches, une octave plus haut, étaient trop aiguës).
 - Le style musical change avec le thème. Le thème **Beatbox** remplace les notes par des sons de percussions vocales.
 
 ### 6.4 Retours visuels
@@ -127,7 +127,7 @@ Style minimaliste, doux et non agressif, avec **mode sombre et mode clair**.
 - Une vibration **plus longue**, proportionnelle au gain, quand une bille atterrit dans une case.
 - **[décision]** Pour que le téléphone ne vibre pas en continu quand beaucoup de billes sont en jeu :
   - la vibration d'un plot dure environ 10 ms, et deux vibrations de plot sont espacées d'au moins 50 ms ;
-  - la vibration d'une case dure de 30 ms (gain le plus faible) à 200 ms (gain le plus élevé), et prend le dessus sur celles des plots.
+  - la vibration d'une case dure de 60 ms (gain le plus faible) à 400 ms (gain le plus élevé), à une intensité de 170 à 255 sur 255, et prend le dessus sur celles des plots : pendant une secousse de case, les tics de plot sont suspendus pour ne pas la couper *(renforcé après les premiers essais sur téléphone)*.
 - Désactivables dans les paramètres.
 
 ## 7. Billes spéciales **[décision]**

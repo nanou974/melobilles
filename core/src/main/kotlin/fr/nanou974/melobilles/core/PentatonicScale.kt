@@ -18,8 +18,8 @@ object PentatonicScale {
     /** Nombre de degrés (sur 2 octaves) répartis de gauche à droite sur les plots. */
     const val PLOT_DEGREES = 10
 
-    /** Premier degré des notes de cases : une octave au-dessus des plots les plus graves. */
-    const val SLOT_FIRST_DEGREE = 10
+    /** Premier degré des notes de cases : une octave au-dessus des plots les plus graves (Do5 à Sol5, autour de 520 à 780 Hz). */
+    const val SLOT_FIRST_DEGREE = 5
 
     fun frequency(degree: Int, baseHz: Double = BASE_HZ): Double {
         val octave = Math.floorDiv(degree, DEGREES_PER_OCTAVE)

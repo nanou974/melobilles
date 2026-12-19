@@ -44,8 +44,8 @@ sealed interface BoardEvent {
 /** Réglages de la physique : c'est ici que se joue le « toucher » du jeu. */
 data class BoardTuning(
     val gravity: Float = 24f,
-    val ballRestitution: Float = 0.2f,
-    val pegRestitution: Float = 0.3f,
+    val ballRestitution: Float = 0.4f,
+    val pegRestitution: Float = 0.9f,
     val ballFriction: Float = 0.2f,
     /** Air « épais » : la vitesse latérale s'éteint à chaque rangée, d'où une chute lente et apaisante. */
     val linearDamping: Float = 4f,
