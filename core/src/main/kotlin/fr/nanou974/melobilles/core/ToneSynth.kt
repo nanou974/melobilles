@@ -17,6 +17,40 @@ object ToneSynth {
         0.6 * attack * (body + knock)
     }
 
+    /** Piano doux : fondamentale riche, déclin moyen. */
+    fun piano(frequency: Double, seconds: Double = 0.9): ShortArray = render(seconds) { t ->
+        val attack = 1.0 - exp(-t / 0.003)
+        val v = sin(2 * PI * frequency * t) * exp(-t / 0.45) +
+            0.35 * sin(2 * PI * frequency * 2 * t) * exp(-t / 0.25) +
+            0.12 * sin(2 * PI * frequency * 3 * t) * exp(-t / 0.15)
+        0.55 * attack * v
+    }
+
+    /** Boîte à musique : notes claires et brèves, partiels élevés qui s'éteignent vite. */
+    fun musicBox(frequency: Double, seconds: Double = 0.8): ShortArray = render(seconds) { t ->
+        val attack = 1.0 - exp(-t / 0.001)
+        val v = sin(2 * PI * frequency * 2 * t) * exp(-t / 0.35) +
+            0.4 * sin(2 * PI * frequency * 5.04 * t) * exp(-t / 0.08)
+        0.42 * attack * v
+    }
+
+    /** Handpan : son rond et chaud, attaque douce, longue résonance. */
+    fun handpan(frequency: Double, seconds: Double = 1.0): ShortArray = render(seconds) { t ->
+        val attack = 1.0 - exp(-t / 0.008)
+        val v = sin(2 * PI * frequency * t) * exp(-t / 0.5) +
+            0.45 * sin(2 * PI * frequency * 2.0 * t) * exp(-t / 0.3) +
+            0.15 * sin(2 * PI * frequency * 3.01 * t) * exp(-t / 0.18)
+        0.6 * attack * v
+    }
+
+    /** Harpe : corde pincée, harmoniques décroissantes. */
+    fun harp(frequency: Double, seconds: Double = 1.0): ShortArray = render(seconds) { t ->
+        val attack = 1.0 - exp(-t / 0.002)
+        var v = 0.0
+        for (n in 1..5) v += (1.0 / n) * sin(2 * PI * frequency * n * t) * exp(-t / (0.6 / (1 + 0.5 * (n - 1))))
+        0.45 * attack * v
+    }
+
     /** Note de cloche douce (peu d'aigus, attaque arrondie) : utilisée pour les cases. */
     fun bell(frequency: Double, seconds: Double = 1.2): ShortArray {
         val partials = doubleArrayOf(1.0, 2.0, 2.76, 5.4)

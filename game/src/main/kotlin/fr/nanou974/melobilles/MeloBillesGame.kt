@@ -23,7 +23,13 @@ import fr.nanou974.melobilles.core.HapticProfile
 import fr.nanou974.melobilles.core.PentatonicScale
 import fr.nanou974.melobilles.physics.BoardEvent
 import fr.nanou974.melobilles.physics.BoardWorld
+import fr.nanou974.melobilles.core.ThemeSchedule
 import fr.nanou974.melobilles.platform.Haptics
+import fr.nanou974.melobilles.theme.Backdrops
+import fr.nanou974.melobilles.theme.PegStyle
+import fr.nanou974.melobilles.theme.Palette
+import fr.nanou974.melobilles.theme.Theme
+import fr.nanou974.melobilles.theme.Themes
 import fr.nanou974.melobilles.platform.NoHaptics
 import kotlin.random.Random
 
@@ -38,6 +44,8 @@ import kotlin.random.Random
 class MeloBillesGame(
     private val haptics: Haptics = NoHaptics,
     private val demo: Boolean = false,
+    private val startTheme: Int = -1,
+    private val startDark: Boolean = false,
 ) : ApplicationAdapter() {
     private val viewport = FitViewport(BoardLayout.WIDTH, BoardLayout.HEIGHT)
     private val hudMatrix = Matrix4()
@@ -61,6 +69,12 @@ class MeloBillesGame(
     private var autoSaveTimer = 0f
     private var hintUntil = -10f
     private var topBarPx = 0f
+    private var theme: Theme = Themes.ALL[0]
+    private var pal: Palette = theme.palette(false)
+    private var darkMode = false
+    private var debugTheme = -1
+    private var pendingTheme: Theme? = null
+    private var transition = -1f
     private var bottomBarPx = 0f
 
     private var clock = 0f
@@ -80,7 +94,13 @@ class MeloBillesGame(
         worldFont = newFont().apply { data.setScale(WORLD_FONT_SCALE) }
         hudFont = newFont().apply { data.setScale(hudScale()) }
         board = BoardWorld()
-        notes = NoteBank()
+        if (startTheme >= 0) {
+            theme = Themes.ALL[startTheme % Themes.ALL.size]
+            debugTheme = Themes.ALL.indexOf(theme)
+        }
+        darkMode = startDark
+        pal = theme.palette(darkMode)
+        notes = NoteBank(theme.instrument)
         store = SaveStore()
         val loaded = if (save) store.load() else null
         session = GameSession(board, if (loaded != null) PlayerState(loaded) else PlayerState())
@@ -89,7 +109,15 @@ class MeloBillesGame(
         Gdx.input.inputProcessor = object : InputAdapter() {
             override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
                 val py = Gdx.graphics.height - screenY.toFloat()
-                if (pointer == 0 && py > bottomBarPx && py < Gdx.graphics.height - topBarPx) {
+                if (pointer == 0 && py >= Gdx.graphics.height - topBarPx) {
+                    // Provisoire (avant les réglages de l'étape 4) : gauche = thème suivant, droite = clair / sombre.
+                    if (screenX < Gdx.graphics.width / 2) {
+                        debugTheme = (currentThemeIndex() + 1) % Themes.ALL.size
+                    } else {
+                        darkMode = !darkMode
+                        pal = theme.palette(darkMode)
+                    }
+                } else if (pointer == 0 && py > bottomBarPx && py < Gdx.graphics.height - topBarPx) {
                     val world = viewport.unproject(Vector2(screenX.toFloat(), screenY.toFloat()))
                     tryDrop(world.x)
                 } else if (pointer >= 1) {
@@ -169,7 +197,32 @@ class MeloBillesGame(
         session.events.clear()
     }
 
+    private fun currentThemeIndex(): Int = Themes.ALL.indexOf(theme)
+
+    private fun updateTheme(delta: Float) {
+        if (transition < 0f) {
+            val wanted = Themes.ALL[
+                if (debugTheme >= 0) debugTheme else ThemeSchedule.index(session.player.level, Themes.ALL.size),
+            ]
+            if (wanted !== theme) {
+                pendingTheme = wanted
+                transition = 0f
+                toasts += Toast("Thème : ${wanted.name}", clock + 3f, LEVEL_COLOR)
+            }
+        } else {
+            transition += delta
+            if (transition >= TRANSITION_HALF && pendingTheme != null) {
+                theme = pendingTheme!!
+                pal = theme.palette(darkMode)
+                notes.setInstrument(theme.instrument)
+                pendingTheme = null
+            }
+            if (transition >= 2 * TRANSITION_HALF) transition = -1f
+        }
+    }
+
     private fun updateUi(delta: Float) {
+        updateTheme(delta)
         shownBalance += (session.player.balance - shownBalance) * (1f - Math.exp(-10.0 * delta).toFloat())
         if (kotlin.math.abs(session.player.balance - shownBalance) < 0.5) shownBalance = session.player.balance
         toasts.removeAll { it.until < clock }
@@ -241,7 +294,7 @@ class MeloBillesGame(
     // ───────────────────────────── Rendu ─────────────────────────────
 
     private fun draw() {
-        Gdx.gl.glClearColor(BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, 1f)
+        Gdx.gl.glClearColor(pal.screen.r, pal.screen.g, pal.screen.b, 1f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
@@ -270,12 +323,22 @@ class MeloBillesGame(
         batch.begin()
         drawHud()
         batch.end()
+
+        if (transition >= 0f) {
+            val a = (1f - kotlin.math.abs(transition / TRANSITION_HALF - 1f)).coerceIn(0f, 1f)
+            shapes.projectionMatrix = hudMatrix
+            shapes.begin(ShapeRenderer.ShapeType.Filled)
+            shapes.color = Color(pal.screen.r, pal.screen.g, pal.screen.b, a)
+            shapes.rect(0f, 0f, Gdx.graphics.width.toFloat(), Gdx.graphics.height.toFloat())
+            shapes.end()
+        }
     }
 
     private fun drawBoardPanel() {
-        shapes.color = PANEL
+        Backdrops.draw(shapes, theme.backdrop, darkMode, clock)
+        shapes.color = pal.veil
         shapes.rect(0f, 0f, BoardLayout.WIDTH, BoardLayout.HEIGHT)
-        shapes.color = WALL
+        shapes.color = pal.wall
         shapes.rect(-0.08f, 0f, 0.08f, BoardLayout.HEIGHT)
         shapes.rect(BoardLayout.WIDTH, 0f, 0.08f, BoardLayout.HEIGHT)
     }
@@ -286,10 +349,10 @@ class MeloBillesGame(
             val left = slot.index * BoardLayout.SLOT_WIDTH
             val t = slot.gain / maxGain
             val wobble = kotlin.math.sin(clock * 70f) * 0.07f * slot.shake
-            shapes.color = SLOT_LOW.cpy().lerp(SLOT_HIGH, t).lerp(Color.WHITE, 0.45f * slot.shake)
+            shapes.color = pal.slotLow.cpy().lerp(pal.slotHigh, t).lerp(Color.WHITE, 0.45f * slot.shake)
             shapes.rect(left + 0.07f, 0f + wobble, BoardLayout.SLOT_WIDTH - 0.14f, 0.7f)
         }
-        shapes.color = DIVIDER
+        shapes.color = pal.divider
         for (i in 1 until BoardLayout.SLOT_COUNT) {
             shapes.rect(i * BoardLayout.SLOT_WIDTH - 0.04f, 0f, 0.08f, BoardLayout.SLOT_WALL_HEIGHT)
             shapes.circle(i * BoardLayout.SLOT_WIDTH, BoardLayout.SLOT_WALL_HEIGHT, 0.06f, 12)
@@ -300,13 +363,30 @@ class MeloBillesGame(
         for (peg in board.pegs) {
             // Le plot grossit puis reprend sa taille.
             val grow = 1f + 0.7f * peg.bump
-            shapes.color = PEG.cpy().lerp(Color.WHITE, 0.5f * peg.bump)
-            shapes.circle(peg.x, peg.y, BoardLayout.PEG_RADIUS * grow, 20)
+            shapes.color = pal.peg.cpy().lerp(Color.WHITE, 0.5f * peg.bump)
+            val r = BoardLayout.PEG_RADIUS * grow
+            when (theme.pegStyle) {
+                PegStyle.CIRCLE -> shapes.circle(peg.x, peg.y, r, 20)
+                PegStyle.PEBBLE -> shapes.ellipse(peg.x - r * 1.2f, peg.y - r * 0.9f, r * 2.4f, r * 1.8f, 20)
+                PegStyle.ROCK -> shapes.circle(peg.x, peg.y, r * 1.1f, 5)
+                PegStyle.MOSS -> {
+                    shapes.circle(peg.x, peg.y, r, 20)
+                    shapes.color = pal.peg.cpy().lerp(Color.valueOf("8fcf6b"), 0.6f)
+                    shapes.circle(peg.x, peg.y + r * 0.45f, r * 0.55f, 12)
+                }
+            }
         }
     }
 
     private fun drawBalls() {
-        shapes.color = Color.WHITE
+        if (pal.ballRim.a > 0f) {
+            shapes.color = pal.ballRim
+            for (ball in board.balls) {
+                val p = ball.body.position
+                shapes.circle(p.x, p.y, BoardLayout.BALL_RADIUS * 1.18f, 24)
+            }
+        }
+        shapes.color = pal.ball
         for (ball in board.balls) {
             val p = ball.body.position
             shapes.circle(p.x, p.y, BoardLayout.BALL_RADIUS, 24)
@@ -314,7 +394,7 @@ class MeloBillesGame(
     }
 
     private fun drawSlotLabels() {
-        worldFont.color = LABEL
+        worldFont.color = pal.label
         for (slot in board.slots) {
             layout.setText(worldFont, CompactNumber.format(Economy.slotGain(slot.index, session.player.level)))
             worldFont.draw(
@@ -330,14 +410,14 @@ class MeloBillesGame(
         val w = Gdx.graphics.width.toFloat()
         val h = Gdx.graphics.height.toFloat()
         val d = hudScale()
-        shapes.color = BAR
+        shapes.color = pal.bar
         shapes.rect(0f, h - topBarPx, w, topBarPx)
         shapes.rect(0f, 0f, w, bottomBarPx)
         // Barre d'expérience
         val barW = w * 0.34f
-        shapes.color = XP_BACK
+        shapes.color = pal.xpBack
         shapes.rect(12f * d, h - topBarPx + 10f * d, barW, 8f * d)
-        shapes.color = XP_FRONT
+        shapes.color = pal.xpFront
         shapes.rect(12f * d, h - topBarPx + 10f * d, barW * session.player.levelProgress.toFloat(), 8f * d)
     }
 
@@ -358,16 +438,16 @@ class MeloBillesGame(
         val w = Gdx.graphics.width.toFloat()
         val h = Gdx.graphics.height.toFloat()
         val p = session.player
-        text("Niveau ${p.level}", 12f * d, h - 12f * d, 1.3f, HUD_STRONG)
-        text("${CompactNumber.format(shownBalance)} Billets", 0f, h - 12f * d, 1.3f, HUD_STRONG, 2, w - 12f * d)
+        text("Niveau ${p.level}", 12f * d, h - 12f * d, 1.3f, pal.text)
+        text("${CompactNumber.format(shownBalance)} Billets", 0f, h - 12f * d, 1.3f, pal.text, 2, w - 12f * d)
         val price = CompactNumber.format(p.price)
         val ok = p.stock > 0 || p.canBuy
-        text(if (p.stock > 0) "Bille offerte" else "Bille : $price Billets", 12f * d, bottomBarPx - 24f * d, 1.2f, if (ok) HUD_STRONG else HUD)
-        text("FPS ${Gdx.graphics.framesPerSecond} · billes ${board.balls.size}", 0f, bottomBarPx - 28f * d, 0.8f, HUD, 2, w - 12f * d)
+        text(if (p.stock > 0) "Bille offerte" else "Bille : $price Billets", 12f * d, bottomBarPx - 24f * d, 1.2f, if (ok) pal.text else pal.textDim)
+        text("FPS ${Gdx.graphics.framesPerSecond} · billes ${board.balls.size}", 0f, bottomBarPx - 28f * d, 0.8f, pal.textDim, 2, w - 12f * d)
         // Aide et annonces
         if (clock < hintUntil) {
             val msg = "Pas assez de Billets"
-            text(msg, 0f, bottomBarPx + 36f * d, 1.0f, HUD_STRONG, 1, w)
+            text(msg, 0f, bottomBarPx + 36f * d, 1.0f, pal.text, 1, w)
         }
         var y = h * 0.62f
         for (t in toasts) {
@@ -406,23 +486,8 @@ class MeloBillesGame(
         /** Volume des cloches des cases (adouci après les premiers essais). */
         const val SLOT_VOLUME = 0.7f
 
-        val BACKGROUND: Color = Color.valueOf("141b30")
-        val PANEL: Color = Color.valueOf("1c2541")
-        val WALL: Color = Color.valueOf("2f3d6b")
-        val PEG: Color = Color.valueOf("8da2d8")
-        val DIVIDER: Color = Color.valueOf("3b4a80")
-        val SLOT_LOW: Color = Color.valueOf("33437a")
-        val SLOT_HIGH: Color = Color.valueOf("ffd98a")
-        val LABEL: Color = Color.valueOf("0f1630")
-        val HUD: Color = Color(1f, 1f, 1f, 0.55f)
-        val HUD_STRONG: Color = Color(1f, 1f, 1f, 0.92f)
-        val BAR: Color = Color.valueOf("0f1426")
-        val XP_BACK: Color = Color.valueOf("2a3560")
-        val XP_FRONT: Color = Color.valueOf("8da2d8")
-        val BUY: Color = Color.valueOf("e8a33d")
-        val BUY_PRESSED: Color = Color.valueOf("f5bd6a")
-        val BUY_OFF: Color = Color.valueOf("4a4f66")
-        val BUY_TEXT: Color = Color.valueOf("1b1205")
+        const val TRANSITION_HALF = 0.6f
+
         val LEVEL_COLOR: Color = Color.valueOf("ffd98a")
         val RESCUE_COLOR: Color = Color.valueOf("9be3b5")
     }

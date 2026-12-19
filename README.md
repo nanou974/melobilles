@@ -38,3 +38,4 @@ Pour l'installer : copier l'APK sur le téléphone, l'ouvrir, et autoriser l'ins
 - Étape 1 : tableau, physique, sons, vibrations (fait).
 - Étape 2 : économie (Billets, stock, boutique, niveaux, bille de secours) et sauvegarde locale (fait, v0.2.0).
 - Prix d'une bille : `15·(1+n/200)^1,5` Billets ; gains des cases ×1,5 par niveau (unité de base 5 Billets) ; départ : 25 Billets et 5 billes.
+- Étape 3 : thèmes (Papier, Forêt, Plage, Montagne) avec décors dessinés par le code, couleurs de billes/plots/cases, instrument par thème, modes clair et sombre (v0.3.0). Changement de thème tous les 5 niveaux. Provisoire : toucher la barre du haut, à gauche = thème suivant, à droite = clair/sombre. Bureau : `--theme=N --dark`.

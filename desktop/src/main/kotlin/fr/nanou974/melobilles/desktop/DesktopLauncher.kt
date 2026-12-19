@@ -15,5 +15,9 @@ fun main(args: Array<String>) {
         useVsync(true)
         setForegroundFPS(60)
     }
-    Lwjgl3Application(MeloBillesGame(demo = "--demo" in args), config)
+    Lwjgl3Application(MeloBillesGame(
+        demo = "--demo" in args,
+        startTheme = args.firstOrNull { it.startsWith("--theme=") }?.substringAfter("=")?.toIntOrNull() ?: -1,
+        startDark = "--dark" in args,
+    ), config)
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.utils.Disposable
 import fr.nanou974.melobilles.core.BoardLayout
+import fr.nanou974.melobilles.core.Instrument
 import fr.nanou974.melobilles.core.PentatonicScale
 import fr.nanou974.melobilles.core.ToneSynth
 import fr.nanou974.melobilles.core.WavEncoder
@@ -12,7 +13,7 @@ import fr.nanou974.melobilles.core.WavEncoder
  * Les notes du jeu, fabriquées par le code au démarrage (aucun fichier audio dans l'application).
  * Chaque note est écrite dans un petit fichier WAV du cache de l'application, puis chargée comme un son.
  */
-class NoteBank : Disposable {
+class NoteBank(instrument: Instrument = Instrument.PIANO) : Disposable {
     private val plotSounds = HashMap<Int, Sound>()
     private val slotSounds = HashMap<Int, Sound>()
     private val lastPlayed = HashMap<Sound, Float>()
@@ -20,15 +21,27 @@ class NoteBank : Disposable {
     private var playedThisFrame = 0
 
     init {
-        for (degree in 0 until PentatonicScale.PLOT_DEGREES) {
-            plotSounds[degree] = load("plot-$degree", ToneSynth.marimba(PentatonicScale.frequency(degree)))
-        }
+        loadPlots(instrument)
         for (gain in BoardLayout.SLOT_GAINS.distinct()) {
             val degree = PentatonicScale.slotDegree(gain)
             if (degree !in slotSounds) {
                 slotSounds[degree] = load("slot-$degree", ToneSynth.bell(PentatonicScale.frequency(degree)))
             }
         }
+    }
+
+    private fun loadPlots(instrument: Instrument) {
+        for (degree in 0 until PentatonicScale.PLOT_DEGREES) {
+            plotSounds[degree] = load("plot-$degree", instrument.render(PentatonicScale.frequency(degree)))
+        }
+    }
+
+    /** Change l'instrument des plots (changement de thème). */
+    fun setInstrument(instrument: Instrument) {
+        plotSounds.values.forEach { it.dispose() }
+        plotSounds.clear()
+        lastPlayed.clear()
+        loadPlots(instrument)
     }
 
     /** À appeler une fois par image : fait avancer l'horloge et libère le quota de sons de l'image. */
