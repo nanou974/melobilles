@@ -90,22 +90,26 @@ Les thèmes, les sons et les valeurs de cases ne s'achètent pas : ils évoluent
 - Un changement de thème se produit **tous les 5 niveaux** **[décision]**. Le niveau dans le thème fait monter les gains.
 - Après le dernier thème, la liste reprend depuis le début avec une **variante** (autre tonalité, palette légèrement différente), pour que le jeu soit réellement sans fin.
 
-### 6.2 Thèmes **[décision]**
+### 6.2 Thèmes **[décision, révisée v0.5]**
 
-| # | Thème | Ambiance visuelle | Forme de la grille | Son |
-|---|---|---|---|---|
-| 1 | **Papier** (le puriste) | blanc cassé, traits fins, presque monochrome | quinconce régulier sur toute la largeur | piano doux, gamme pentatonique |
-| 2 | **Bois** | tons chauds, texture discrète | grille carrée décalée | marimba, xylophone |
-| 3 | **Aube** | dégradés pastel rose et pêche | losange | harpe, arpèges lents |
-| 4 | **Océan** | bleus profonds, calme | vagues (rangées ondulées) | handpan, gouttes d'eau |
-| 5 | **Forêt** | verts doux, sombres | arbre (ramifications) | boîte à musique, carillons |
-| 6 | **Beatbox** | contrastes nets, noir et blanc | damier serré | percussions vocales (kick, hi-hat, snare, claps) |
-| 7 | **Nuit étoilée** | bleu nuit, points lumineux | constellations (semis régulier) | célesta, nappes douces |
-| 8 | **Jazz** | ambre, velours | spirale | vibraphone, contrebasse en pizzicato |
-| 9 | **Cristal** | transparences, reflets froids | hexagones | cloches de verre |
-| 10 | **Cosmos** | violet profond, minimaliste | anneaux concentriques | ambient, synthé calme |
+Chaque thème est un **décor complet**, pas seulement une palette : un **fond d'écran** (dessiné par le code, sans fichier image, avec une légère animation), une **couleur de billes**, une **couleur et une forme de plots**, des **couleurs de cases**, un **instrument** et une **gamme**. Tout change ensemble au passage de thème.
 
-Le thème 1 (**Papier**) est le thème de départ, volontairement le plus épuré.
+| # | Thème | Fond d'écran | Billes | Plots | Son |
+|---|---|---|---|---|---|
+| 1 | **Papier** (le puriste) | blanc cassé, traits fins | blanches | gris encre | piano doux |
+| 2 | **Forêt** | sous-bois, troncs, lucioles | vert tendre | champignons / mousse | boîte à musique, carillons |
+| 3 | **Plage** | sable, mer, soleil, mouettes | coquillage rosé | galets | handpan, gouttes d'eau |
+| 4 | **Montagne** | pics enneigés, brume, aigle | glace bleutée | rochers | cors des Alpes doux, harpe |
+| 5 | **Aube** | dégradés pastel rose et pêche | perle | nuages | harpe, arpèges lents |
+| 6 | **Désert** | dunes, soleil chaud, cactus | ambre | cactus et pierres | oud, percussions douces |
+| 7 | **Océan profond** | bleus profonds, bulles, méduses | bioluminescente | coraux | handpan, sonar doux |
+| 8 | **Nuit étoilée** | ciel de nuit, étoiles filantes | dorée | étoiles | célesta, nappes douces |
+| 9 | **Neige** | flocons, sapins, aurore | cristal | flocons | cloches de verre |
+| 10 | **Jazz** | ambre, velours | cuivrée | notes | vibraphone, contrebasse |
+| 11 | **Beatbox** | noir et blanc contrasté | rouge vif | damier | percussions vocales |
+| 12 | **Cosmos** | violet profond, nébuleuses | arc-en-ciel | planètes | ambient, synthé calme |
+
+Les thèmes ne changent **pas** la physique : même grille de base validée par simulation (variantes de forme possibles plus tard, après test). Le thème se change tous les 5 niveaux et le cycle reprend avec variantes (§6.1). Le thème 1 (**Papier**) reste le thème de départ. Les thèmes aident aussi à **lire** le jeu : les billes spéciales (§7) gardent une couleur propre, toujours distincte de celle des plots du thème.
 
 **Contrainte découverte à l'étape 1** : une grille qui ne remplit pas la largeur du tableau (un triangle par exemple) **éjecte les billes vers les côtés**, car elles glissent le long du bord oblique puis tombent tout droit dans les cases des bords. Chaque forme de grille des thèmes doit donc être **validée par simulation** (répartition des billes, absence de billes coincées) avant d'être retenue. Les formes qui laissent des plots sur toute la largeur (losange plein, vagues, damier, hexagones) conviennent mieux que celles qui s'étrécissent.
 
@@ -207,7 +211,7 @@ Ces six points étaient ouverts dans la v0.2. Ils sont tranchés pour pouvoir av
 
 1. **Automate et stock** (§8) : il puise dans le stock et peut réapprovisionner automatiquement, option désactivable.
 2. **Catalogue des billes spéciales** (§7) : 8 billes, débloquées de façon progressive entre les niveaux 1 et 22.
-3. **Thèmes** (§6.2) : 10 thèmes, un changement tous les 5 niveaux, puis un nouveau cycle avec variantes.
+3. **Thèmes** (§6.2) : 12 thèmes, un changement tous les 5 niveaux, puis un nouveau cycle avec variantes.
 4. **Prestige** (§9) : *Renaissance*, optionnelle, à partir du niveau 30, +20 % de Billets par rang.
 5. **Statistiques** (§10.1) : liste retenue telle quelle.
 6. **Vibrations** (§6.5) : 10 ms par plot (espacées de 50 ms au moins), 30 à 200 ms par case selon le gain.
