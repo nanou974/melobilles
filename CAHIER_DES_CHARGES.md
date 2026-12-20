@@ -113,6 +113,47 @@ Les thèmes ne changent **pas** la physique : même grille de base validée par 
 
 **Contrainte découverte à l'étape 1** : une grille qui ne remplit pas la largeur du tableau (un triangle par exemple) **éjecte les billes vers les côtés**, car elles glissent le long du bord oblique puis tombent tout droit dans les cases des bords. Chaque forme de grille des thèmes doit donc être **validée par simulation** (répartition des billes, absence de billes coincées) avant d'être retenue. Les formes qui laissent des plots sur toute la largeur (losange plein, vagues, damier, hexagones) conviennent mieux que celles qui s'étrécissent.
 
+### 6.2 bis Mélodies **[décision, v0.6]**
+
+Les plots jouent une mélodie : **chaque choc de bille joue la note suivante**, en boucle, et le rythme vient des billes. **La mélodie change à chaque niveau** (la position dans la mélodie repart du début) ; le thème change tous les 5 niveaux. Les morceaux vont du plus simple au plus ambitieux, jusqu'à la symphonie. Seules des œuvres du **domaine public** sont retenues, jouées par synthèse (aucun enregistrement). Chaque morceau est réduit à sa ligne mélodique principale (une trentaine de notes avant de boucler) et transposé si besoin ; les droits de chaque œuvre sont à revérifier avant son intégration.
+
+| Niveau | Thème | Mélodie |
+|---|---|---|
+| 1 | Papier | Frère Jacques |
+| 2 | Papier | Au clair de la lune |
+| 3 | Papier | Ah ! vous dirai-je, maman |
+| 4 | Papier | Fais dodo, Colas mon petit frère |
+| 5 | Papier | Sur le pont d'Avignon |
+| 6 | Forêt | Une souris verte |
+| 7 | Forêt | Promenons-nous dans les bois |
+| 8 | Forêt | Il était un petit navire |
+| 9 | Forêt | La Truite (Schubert) |
+| 10 | Forêt | Au matin, *Peer Gynt* (Grieg) |
+| 11 | Plage | Aloha ʻOe (Liliʻuokalani) |
+| 12 | Plage | Santa Lucia |
+| 13 | Plage | Sailor's Hornpipe |
+| 14 | Plage | Barcarolle, *Les Contes d'Hoffmann* (Offenbach) |
+| 15 | Plage | Le Beau Danube bleu (J. Strauss) |
+| 16 | Montagne | Ranz des vaches (traditionnel suisse) |
+| 17 | Montagne | Dans l'antre du roi de la montagne (Grieg) |
+| 18 | Montagne | Largo, *Symphonie du Nouveau Monde* (Dvořák) |
+| 19 | Montagne | Symphonie n° 5, thème d'ouverture (Beethoven) |
+| 20 | Montagne | Ode à la joie, *Symphonie n° 9* (Beethoven) |
+| 21 | Aube | Le Printemps, *Les Quatre Saisons* (Vivaldi) |
+| 22 | Aube | Air sur la corde de sol (Bach) |
+| 23 | Aube | Canon (Pachelbel) |
+| 24 | Aube | Le Lac des cygnes, thème (Tchaïkovski) |
+| 25 | Aube | Le Danube… reprise symphonique : Symphonie n° 40 (Mozart) |
+| 26 | Désert | Dans les steppes de l'Asie centrale (Borodine) |
+| 27 | Désert | Danse arabe, *Casse-noisette* (Tchaïkovski) |
+| 28 | Désert | Shéhérazade, thème (Rimski-Korsakov) |
+| 29 | Désert | Marche triomphale, *Aïda* (Verdi) |
+| 30 | Désert | Boléro (Ravel) : aboutissement, au niveau de la Renaissance |
+
+Au-delà du niveau 30 (thèmes Océan, Nuit étoilée, Neige, Jazz, Beatbox, Cosmos) : suite de grandes pages du domaine public (Clair de lune de Debussy, Gymnopédie n° 1 de Satie, Casse-noisette, La Chevauchée des Walkyries, Rhapsodie hongroise n° 2, Les Planètes de Holst, etc.), à fixer plus tard. Le niveau 25 sera revu : une œuvre moins redondante pourra le remplacer.
+
+**Couches d'orchestre** (idée à valider) : au fil des niveaux d'un même thème, des instruments s'ajoutent (basse, accords, percussions douces), pour que le jeu sonne de plus en plus comme un orchestre.
+
 ### 6.3 Son
 - Chaque contact bille/plot joue une note. Chaque thème a sa **gamme** et son **instrument**, choisis pour que le résultat reste mélodieux quoi qu'il arrive.
 - La note d'un plot dépend de sa position dans la grille, de sorte que la grille forme un "clavier".
