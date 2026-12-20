@@ -69,7 +69,7 @@ class MeloBillesGame(
     private var autoSaveTimer = 0f
     private var hintUntil = -10f
     private var topBarPx = 0f
-    private val melody = fr.nanou974.melobilles.core.MelodyPlayer(fr.nanou974.melobilles.core.Melody.FRERE_JACQUES)
+    private var melody = fr.nanou974.melobilles.core.MelodyPlayer(fr.nanou974.melobilles.core.Melodies.forLevel(1))
     private var theme: Theme = Themes.ALL[0]
     private var pal: Palette = theme.palette(false)
     private var darkMode = false
@@ -101,10 +101,11 @@ class MeloBillesGame(
         }
         darkMode = startDark
         pal = theme.palette(darkMode)
-        notes = NoteBank(theme.instrument)
         store = SaveStore()
         val loaded = if (save) store.load() else null
         session = GameSession(board, if (loaded != null) PlayerState(loaded) else PlayerState())
+        melody = fr.nanou974.melobilles.core.MelodyPlayer(fr.nanou974.melobilles.core.Melodies.forLevel(session.player.level))
+        notes = NoteBank(theme.instrument, melody.melody)
         shownBalance = session.player.balance
 
         Gdx.input.inputProcessor = object : InputAdapter() {
@@ -201,6 +202,13 @@ class MeloBillesGame(
     private fun currentThemeIndex(): Int = Themes.ALL.indexOf(theme)
 
     private fun updateTheme(delta: Float) {
+        // Une nouvelle mélodie à chaque niveau : elle repart du début.
+        val wantedMelody = fr.nanou974.melobilles.core.Melodies.forLevel(session.player.level)
+        if (wantedMelody !== melody.melody) {
+            melody = fr.nanou974.melobilles.core.MelodyPlayer(wantedMelody)
+            notes.setVoice(theme.instrument, wantedMelody)
+            toasts += Toast(wantedMelody.name, clock + 3f, MELODY_COLOR)
+        }
         if (transition < 0f) {
             val wanted = Themes.ALL[
                 if (debugTheme >= 0) debugTheme else ThemeSchedule.index(session.player.level, Themes.ALL.size),
@@ -215,7 +223,7 @@ class MeloBillesGame(
             if (transition >= TRANSITION_HALF && pendingTheme != null) {
                 theme = pendingTheme!!
                 pal = theme.palette(darkMode)
-                notes.setInstrument(theme.instrument)
+                notes.setVoice(theme.instrument, melody.melody)
                 pendingTheme = null
             }
             if (transition >= 2 * TRANSITION_HALF) transition = -1f
@@ -490,6 +498,7 @@ class MeloBillesGame(
 
         const val TRANSITION_HALF = 0.6f
 
+        val MELODY_COLOR: Color = Color.valueOf("c9d6ff")
         val LEVEL_COLOR: Color = Color.valueOf("ffd98a")
         val RESCUE_COLOR: Color = Color.valueOf("9be3b5")
     }

@@ -99,13 +99,13 @@ Chaque thème est un **décor complet**, pas seulement une palette : un **fond d
 | 1 | **Papier** (le puriste) | blanc cassé, traits fins | blanches | gris encre | piano doux |
 | 2 | **Forêt** | sous-bois, troncs, lucioles | vert tendre | champignons / mousse | boîte à musique, carillons |
 | 3 | **Plage** | sable, mer, soleil, mouettes | coquillage rosé | galets | handpan, gouttes d'eau |
-| 4 | **Montagne** | pics enneigés, brume, aigle | glace bleutée | rochers | cors des Alpes doux, harpe |
-| 5 | **Aube** | dégradés pastel rose et pêche | perle | nuages | harpe, arpèges lents |
-| 6 | **Désert** | dunes, soleil chaud, cactus | ambre | cactus et pierres | oud, percussions douces |
-| 7 | **Océan profond** | bleus profonds, bulles, méduses | bioluminescente | coraux | handpan, sonar doux |
-| 8 | **Nuit étoilée** | ciel de nuit, étoiles filantes | dorée | étoiles | célesta, nappes douces |
-| 9 | **Neige** | flocons, sapins, aurore | cristal | flocons | cloches de verre |
-| 10 | **Jazz** | ambre, velours | cuivrée | notes | vibraphone, contrebasse |
+| 4 | Papier | Berceuse (Brahms) — remplace « Fais dodo », dont je ne suis pas sûr de la mélodie |
+| 5 | Papier | Vive le vent (Jingle Bells) — remplace « Sur le pont d'Avignon » |
+| 6 | Forêt | Menuet en sol (Petzold) |
+| 7 | Forêt | Ode à la joie (Beethoven) — avancée depuis le niveau 20 |
+| 8 | Forêt | Greensleeves |
+| 9 | Forêt | Canon (Pachelbel) — avancé depuis le niveau 23 |
+| 10 | Forêt | Au matin, *Peer Gynt* (Grieg) |
 | 11 | **Beatbox** | noir et blanc contrasté | rouge vif | damier | percussions vocales |
 | 12 | **Cosmos** | violet profond, nébuleuses | arc-en-ciel | planètes | ambient, synthé calme |
 
@@ -138,10 +138,10 @@ Les plots jouent une mélodie : **chaque choc de bille joue la note suivante**, 
 | 17 | Montagne | Dans l'antre du roi de la montagne (Grieg) |
 | 18 | Montagne | Largo, *Symphonie du Nouveau Monde* (Dvořák) |
 | 19 | Montagne | Symphonie n° 5, thème d'ouverture (Beethoven) |
-| 20 | Montagne | Ode à la joie, *Symphonie n° 9* (Beethoven) |
+| 20 | Montagne | À choisir (l'Ode à la joie est passée au niveau 7) |
 | 21 | Aube | Le Printemps, *Les Quatre Saisons* (Vivaldi) |
 | 22 | Aube | Air sur la corde de sol (Bach) |
-| 23 | Aube | Canon (Pachelbel) |
+| 23 | Aube | À choisir (le Canon de Pachelbel est passé au niveau 9) |
 | 24 | Aube | Le Lac des cygnes, thème (Tchaïkovski) |
 | 25 | Aube | Le Danube… reprise symphonique : Symphonie n° 40 (Mozart) |
 | 26 | Désert | Dans les steppes de l'Asie centrale (Borodine) |
@@ -151,6 +151,8 @@ Les plots jouent une mélodie : **chaque choc de bille joue la note suivante**, 
 | 30 | Désert | Boléro (Ravel) : aboutissement, au niveau de la Renaissance |
 
 Au-delà du niveau 30 (thèmes Océan, Nuit étoilée, Neige, Jazz, Beatbox, Cosmos) : suite de grandes pages du domaine public (Clair de lune de Debussy, Gymnopédie n° 1 de Satie, Casse-noisette, La Chevauchée des Walkyries, Rhapsodie hongroise n° 2, Les Planètes de Holst, etc.), à fixer plus tard. Le niveau 25 sera revu : une œuvre moins redondante pourra le remplacer.
+
+**Réserve** (à replacer plus tard) : Une souris verte, Promenons-nous dans les bois, Il était un petit navire, La Truite (Schubert), Fais dodo, Sur le pont d'Avignon. Il faudra environ autant de morceaux en plus pour éviter les redites.
 
 **Couches d'orchestre** (idée à valider) : au fil des niveaux d'un même thème, des instruments s'ajoutent (basse, accords, percussions douces), pour que le jeu sonne de plus en plus comme un orchestre.
 

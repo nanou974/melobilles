@@ -46,3 +46,28 @@ class MelodyTest {
         for (n in Melody.FRERE_JACQUES.semitones) assertTrue(Math.floorMod(n, 12) in major)
     }
 }
+
+class MelodiesTest {
+    @Test
+    fun everyMelodyIsPlayableAndAudibleAndNamed() {
+        for (m in Melodies.ALL) {
+            assertTrue(m.semitones.size in 20..80, "${m.name} : ${m.semitones.size} notes")
+            assertTrue(m.distinctNotes.size <= 16, "${m.name} : trop de notes différentes")
+            val f = m.distinctNotes.map { m.frequency(it) }
+            assertTrue(f.min() > 200.0 && f.max() < 1700.0, "${m.name} : tessiture ${f.min()}–${f.max()} Hz")
+        }
+        assertEquals(Melodies.ALL.size, Melodies.ALL.map { it.name }.toSet().size)
+    }
+
+    @Test
+    fun theMelodyChangesWithEveryLevelAndLoops() {
+        assertEquals(Melody.FRERE_JACQUES, Melodies.forLevel(1))
+        assertTrue(Melodies.forLevel(2) !== Melodies.forLevel(1))
+        assertEquals(Melodies.forLevel(1), Melodies.forLevel(1 + Melodies.ALL.size))
+    }
+
+    @Test
+    fun parserReadsAccidentalsAndOctaves() {
+        assertEquals(listOf(0, 1, 11, -2, 14), Melody.parse("t", "C4 C#4 B4 Bb3 D5").semitones)
+    }
+}

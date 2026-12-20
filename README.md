@@ -41,3 +41,4 @@ Pour l'installer : copier l'APK sur le téléphone, l'ouvrir, et autoriser l'ins
 - Étape 3 : thèmes (Papier, Forêt, Plage, Montagne) avec décors dessinés par le code, couleurs de billes/plots/cases, instrument par thème, modes clair et sombre (v0.3.0). Changement de thème tous les 5 niveaux. Provisoire : toucher la barre du haut, à gauche = thème suivant, à droite = clair/sombre. Bureau : `--theme=N --dark`.
 - Rythme (v0.3.1) : environ 60 billes pour le niveau 2, puis +20 % de billes à chaque niveau (≈ 450 billes au niveau 6 cumulées, ≈ 1 600 au niveau 11, ≈ 11 000 au niveau 21).
 - Mélodie (v0.4.0) : chaque choc de bille sur un plot joue la note suivante de Frère Jacques ; le rythme vient des billes. Pas encore de couches d'instruments ni d'autres morceaux.
+- Mélodies (v0.5.0) : une mélodie par niveau, 10 morceaux pour l'instant (Frère Jacques à Peer Gynt), puis la liste recommence.
