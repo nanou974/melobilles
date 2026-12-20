@@ -69,6 +69,7 @@ class MeloBillesGame(
     private var autoSaveTimer = 0f
     private var hintUntil = -10f
     private var topBarPx = 0f
+    private val melody = fr.nanou974.melobilles.core.MelodyPlayer(fr.nanou974.melobilles.core.Melody.FRERE_JACQUES)
     private var theme: Theme = Themes.ALL[0]
     private var pal: Palette = theme.palette(false)
     private var darkMode = false
@@ -257,7 +258,8 @@ class MeloBillesGame(
                 is BoardEvent.PlotHit -> {
                     plotHitsCounter++
                     val volume = (event.speed / 14f).coerceIn(0.15f, 1f)
-                    notes.playPlot(event.peg.degree, volume, panFor(event.peg.x))
+                    // Chaque choc joue la note suivante de la mélodie : le rythme vient des billes.
+                    if (notes.playPlot(melody.peek(), volume, panFor(event.peg.x))) melody.advance()
                     if (clock >= slotRumbleUntil && clock - lastPlotTick >= HapticProfile.PLOT_MIN_INTERVAL) {
                         lastPlotTick = clock
                         haptics.vibrate(HapticProfile.PLOT.durationMs, HapticProfile.PLOT.amplitude)

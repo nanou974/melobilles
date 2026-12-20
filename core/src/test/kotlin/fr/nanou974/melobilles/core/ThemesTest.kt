@@ -28,3 +28,21 @@ class ThemesTest {
         }
     }
 }
+
+class MelodyTest {
+    @Test
+    fun frereJacquesHasTheRightNotesAndLoops() {
+        val m = Melody.FRERE_JACQUES
+        assertEquals(32, m.semitones.size)
+        assertEquals(listOf(0, 2, 4, 0), m.semitones.take(4))
+        val player = MelodyPlayer(m)
+        repeat(m.semitones.size) { player.advance() }
+        assertEquals(m.semitones.first(), player.peek())
+    }
+
+    @Test
+    fun notesAreInAMajorScale() {
+        val major = setOf(0, 2, 4, 5, 7, 9, 11)
+        for (n in Melody.FRERE_JACQUES.semitones) assertTrue(Math.floorMod(n, 12) in major)
+    }
+}
